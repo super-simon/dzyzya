@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Копія для перегляду (посилання для порталів) — не для пошуковиків. -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Без тега base: усі шляхи відносні — гра працює з будь-якої папки
+       (портал, GitHub Pages /dzyzya/play/, архів). -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="Dzizya and the Sunny Flower — a gentle bee adventure for kids.">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="manifest" href="manifest.json">
+  <title>Dzizya and the Sunny Flower</title>
+  <style>
+    /* Гра на весь кадр порталу: без прокрутки, виділення й «відскоку». */
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #7FD3FB;
+      overscroll-behavior: none; touch-action: none;
+      -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+  <script>
+    // Прогрес — у localStorage. Буває, що браузер його забороняє (приватне
+    // вікно, гра у вбудованому вікні порталу): тоді — тимчасове сховище в
+    // пам'яті, щоб гра однаково запустилась (прогрес — до закриття вкладки).
+    (function () {
+      try {
+        var k = '__bee_test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+      } catch (e) {
+        var data = {};
+        var mem = {
+          getItem: function (k) { return k in data ? data[k] : null; },
+          setItem: function (k, v) { data[k] = String(v); },
+          removeItem: function (k) { delete data[k]; },
+          clear: function () { data = {}; },
+          key: function (i) { return Object.keys(data)[i] || null; },
+          get length() { return Object.keys(data).length; }
+        };
+        try {
+          Object.defineProperty(window, 'localStorage', { value: mem, configurable: true });
+        } catch (e2) {}
+      }
+      // Записи гри «Boot: …» — ще й з часом від відкриття сторінки (заміри
+      // швидкості старту).
+      var log = console.log;
+      console.log = function (m) {
+        if (typeof m === 'string' && m.indexOf('Boot:') === 0) {
+          m += ' (page ' + Math.round(performance.now()) + ' ms)';
+        }
+        return log.apply(console, [m].concat([].slice.call(arguments, 1)));
+      };
+      // Стрілки й пробіл не прокручують сторінку порталу навколо гри.
+      window.addEventListener('keydown', function (e) {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      // Коліщатко миші над грою теж не крутить сторінку (карту гра гортає сама).
+      window.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+    })();
+  </script>
+  <!-- SDK порталу (Poki, CrazyGames) — сюди, коли портал візьме гру:
+       скрипт SDK + у platforms/web/lib підставити Backends.portal
+       (PortalBackend: loadingFinished / gameplayStart / gameplayStop /
+       levelBreak) і, якщо портал дає ролики, Backends.ads. Зараз гра
+       не робить жодного запиту назовні. -->
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
